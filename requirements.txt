@@ -1,0 +1,8 @@
+requests==2.34.2
+numpy==2.4.6
+neo4j==6.4.1
+sentence-transformers==6.3.0
+prometheus_client==0.26.0
+scipy==1.17.1
+pandas==3.1.2
+duckdb==2.0.1

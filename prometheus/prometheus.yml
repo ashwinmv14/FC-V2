@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  # vLLM /metrics on the GPU pod, via SSH tunnel (scripts/tunnel.sh): pod:8000 -> Mac 127.0.0.1:18000
+  - job_name: vllm
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["host.docker.internal:18000"]
+
+  # nvidia-smi based exporter on the pod: pod:9835 -> Mac 127.0.0.1:19835
+  - job_name: gpu
+    static_configs:
+      - targets: ["host.docker.internal:19835"]

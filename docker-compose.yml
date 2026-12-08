@@ -1,0 +1,49 @@
+# Control-plane stack for Docker Desktop on macOS. All ports bind to 127.0.0.1 on the Mac.
+# Prometheus reaches the SSH-tunneled GPU pod ports via host.docker.internal (no host networking on macOS).
+# Image versions are pinned; see RUN_NOTES.md.
+services:
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+
+  neo4j:
+    image: neo4j:5.26.34-community
+    ports:
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
+    environment:
+      NEO4J_AUTH: neo4j/failurechain
+      NEO4J_server_memory_heap_initial__size: 1G
+      NEO4J_server_memory_heap_max__size: 2G
+      NEO4J_server_memory_pagecache_size: 512M
+    volumes:
+      - neodata:/data
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafanadata:/var/lib/grafana
+
+  # Receives vLLM OTLP spans (Block 5) through the reverse SSH tunnel; writes them to ./data/otel/.
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.166.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    ports:
+      - "127.0.0.1:4317:4317"
+    volumes:
+      - ./otel/config.yaml:/etc/otelcol/config.yaml:ro
+      - ./data/otel:/data/otel
+
+volumes:
+  promdata:
+  neodata:
+  grafanadata:

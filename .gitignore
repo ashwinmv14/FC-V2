@@ -1,0 +1,9 @@
+docs/private/
+.venv/
+data/cache/
+*.log
+.DS_Store
+__pycache__/
+.env
+*.pem
+*.key
