@@ -73,4 +73,3 @@ GPU 4090 ~ $0.35-0.70/hr (stop the pod when idle; delete the volume), Hetzner CX
 ## Roadmap
 k3s multi-node control plane, DCGM metrics, tensor-parallel (2 GPU) failure modes, SGLang comparison,
 learned/causal ranking instead of rules, remediation suggestions.
-# FC-V2
